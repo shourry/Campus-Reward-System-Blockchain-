@@ -1,0 +1,20 @@
+﻿◇ injected env (2) from .env
+
+
+  CampusRewardToken (CRS)
+    √ 1. should have the name 'Campus Reward System' (1536ms)
+    √ 2. should have the symbol 'CRS'
+    √ 3. should use 18 decimals
+    √ 4. should have a fixed total supply of 1,000,000 CRS
+    √ 5. should assign the entire initial supply to the deployer
+    √ 6. should transfer CRS tokens between wallets
+    √ 7. should reject transfers exceeding available balance (116ms)
+    √ 8. should approve a spender allowance without changing balances (52ms)
+    √ 9. should allow an approved delegate to call transferFrom and reduce allowance (68ms)
+    √ 10. should reject delegated transfers exceeding remaining allowance (70ms)
+    √ 11. should allow the owner to revoke a spender allowance back to zero (57ms)
+    √ 12. should reject transfers to the zero address (56ms)
+    √ 13. should satisfy the complete A/B/C mandatory three-wallet scenario (115ms)
+
+
+  13 passing (2s)

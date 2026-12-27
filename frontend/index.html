@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Reward System (CRS) — Academic ERC-20 Portal</title>
+  <meta name="description" content="Educational ERC-20 Campus Reward System (CRS) for distributing and verifying student achievement credits via MetaMask on Hardhat and Ethereum Sepolia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header / Navigation -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#dashboard" class="brand" data-nav="dashboard" aria-label="Campus Reward System Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+              <rect width="40" height="40" rx="11" fill="url(#crsGrad)" />
+              <circle cx="20" cy="20" r="12" stroke="rgba(255,255,255,0.38)" stroke-width="1.75" />
+              <path d="M13 21.5L20 14.5L27 21.5L20 26.5L13 21.5Z" fill="#FFFFFF" fill-opacity="0.92" />
+              <circle cx="20" cy="20.5" r="2.2" fill="#4C1D95" />
+              <defs>
+                <linearGradient id="crsGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#4C1D95" />
+                  <stop offset="1" stop-color="#7C3AED" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>Campus Reward System</strong>
+            <small>CRS • ERC-20 Academic Portal</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-link active" data-tab="dashboard">Achievement Dashboard</button>
+          <button type="button" class="nav-link" data-tab="rewards">Issue Reward</button>
+          <button type="button" class="nav-link" data-tab="wallet">Wallet &amp; Balance</button>
+          <button type="button" class="nav-link" data-tab="allowance">Mentor Allowance</button>
+          <button type="button" class="nav-link" data-tab="history">History</button>
+        </nav>
+
+        <div class="wallet-actions">
+          <span id="networkBadge" class="status-pill status-neutral" aria-live="polite">
+            <span class="dot"></span>
+            <span id="networkLabel">Not Connected</span>
+          </span>
+          <button id="connectBtn" type="button" class="btn btn-primary btn-sm">Connect Wallet</button>
+          <button id="disconnectBtn" type="button" class="btn btn-ghost btn-sm hidden">Disconnect</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Prototype Notice Banner -->
+    <div class="notice-strip" role="note">
+      <div class="container notice-strip-inner">
+        <span>
+          <strong>Educational Test-Only Prototype:</strong>
+          Uses test wallets and test ETH only. Achievement labels are interface-only tags for the current session —
+          each confirmed award executes a real ERC-20 <code>transfer()</code> and does not verify offline activity.
+        </span>
+        <span id="contractBadge" class="contract-chip">Contract: Loading…</span>
+      </div>
+    </div>
+
+    <!-- Live Status / Toast Feedback -->
+    <div class="container feedback-area" aria-live="polite" aria-atomic="true">
+      <div id="statusBanner" class="alert hidden" role="status">
+        <div class="alert-body">
+          <strong id="statusTitle">Status</strong>
+          <p id="statusMessage"></p>
+          <div id="statusExtra" class="alert-extra"></div>
+        </div>
+        <button id="dismissAlertBtn" type="button" class="alert-close" aria-label="Dismiss notification">&times;</button>
+      </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="container main-content">
+      <!-- Wallet Summary Strip (always visible) -->
+      <section class="summary-strip" aria-label="Connected wallet and token overview">
+        <article class="kpi-card">
+          <span class="kpi-label">Connected Wallet</span>
+          <div class="kpi-value-row">
+            <strong id="walletAddressDisplay" class="mono-text kpi-address">Disconnected</strong>
+            <button id="copyAddressBtn" type="button" class="icon-btn hidden" title="Copy full address" aria-label="Copy wallet address">Copy</button>
+          </div>
+          <span id="walletSubtext" class="kpi-meta">Connect MetaMask to view balance and sign actions.</span>
+        </article>
+
+        <article class="kpi-card kpi-highlight">
+          <span class="kpi-label">Your CRS Balance</span>
+          <div class="kpi-value-row">
+            <strong id="walletBalanceDisplay" class="kpi-figure">—</strong>
+            <span class="unit-tag">CRS</span>
+          </div>
+          <div class="kpi-actions-inline">
+            <button id="refreshBtn" type="button" class="text-link hidden">Refresh balance</button>
+            <button id="addTokenBtn" type="button" class="text-link hidden">Add CRS to MetaMask</button>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Token Supply</span>
+          <div class="kpi-value-row">
+            <strong id="tokenSupplyDisplay" class="kpi-figure">1,000,000</strong>
+            <span class="unit-tag">CRS</span>
+          </div>
+          <span id="tokenMetaSubtext" class="kpi-meta">Campus Reward System • Fixed • 18 decimals</span>
+        </article>
+
+        <article class="kpi-card">
+          <span class="kpi-label">Active Chain / Config</span>
+          <div class="kpi-value-row">
+            <strong id="activeChainDisplay" class="kpi-chain">Sepolia / Local</strong>
+          </div>
+          <div class="kpi-actions-inline">
+            <button id="switchSepoliaBtn" type="button" class="text-link">Switch to Sepolia</button>
+            <button id="switchLocalBtn" type="button" class="text-link">Local (31337)</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- TAB 1: ACHIEVEMENT DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel active" aria-labelledby="dashboardHeading">
+        <div class="hero-card">
+          <div class="hero-copy">
+            <span class="eyebrow">Academic Recognition Ledger</span>
+            <h1 id="dashboardHeading">Transparent student rewards on a verifiable ERC-20 ledger.</h1>
+            <p>
+              Reward coordinators distribute fixed-supply CRS tokens for volunteering, academic participation,
+              and mentoring. Students inspect live balances and verify every receipt directly on-chain.
+            </p>
+            <div class="hero-cta">
+              <button type="button" class="btn btn-primary" data-jump="rewards">Issue Achievement Reward</button>
+              <button type="button" class="btn btn-secondary" data-jump="allowance">Manage Mentor Allowance</button>
+            </div>
+          </div>
+
+          <div class="hero-token-panel" aria-label="Contract specification summary">
+            <div class="token-medallion">CRS</div>
+            <dl class="spec-mini">
+              <div><dt>Token Name</dt><dd id="tokenNameDisplay">Campus Reward System</dd></div>
+              <div><dt>Symbol</dt><dd id="tokenSymbolDisplay">CRS</dd></div>
+              <div><dt>Standard</dt><dd>OpenZeppelin ERC-20</dd></div>
+              <div><dt>Contract</dt><dd><a id="contractExplorerLink" href="#" target="_blank" rel="noopener noreferrer" class="mono-link">Not deployed on active chain</a></dd></div>
+            </dl>
+          </div>
+        </div>
+
+        <!-- Achievement Category Tiles -->
+        <div class="section-heading">
+          <div>
+            <h2>Achievement Categories</h2>
+            <p>Select a category tile to jump straight into the award preview workflow.</p>
+          </div>
+          <span class="subtle-badge">Session-tagged ERC-20 transfers</span>
+        </div>
+
+        <div class="tiles-grid">
+          <button type="button" class="achievement-tile" data-select-category="Volunteering" data-default-amount="10">
+            <span class="tile-badge">01 • Community</span>
+            <h3>Volunteering</h3>
+            <p>Campus drives, outreach events, blood donation coordination, and social service participation.</p>
+            <div class="tile-footer">
+              <span class="reward-pill">Suggested: 10 CRS</span>
+              <span class="tile-arrow">Award &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" class="achievement-tile" data-select-category="Academic Participation" data-default-amount="20">
+            <span class="tile-badge">02 • Academics</span>
+            <h3>Academic Participation</h3>
+            <p>Seminars, hackathons, technical workshops, coding contests, and paper presentations.</p>
+            <div class="tile-footer">
+              <span class="reward-pill">Suggested: 20 CRS</span>
+              <span class="tile-arrow">Award &rarr;</span>
+            </div>
+          </button>
+
+          <button type="button" class="achievement-tile" data-select-category="Mentoring" data-default-amount="15">
+            <span class="tile-badge">03 • Leadership</span>
+            <h3>Mentoring</h3>
+            <p>Peer tutoring, lab assistance, junior onboarding, and study-group facilitation.</p>
+            <div class="tile-footer">
+              <span class="reward-pill">Suggested: 15 CRS</span>
+              <span class="tile-arrow">Award &rarr;</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Milestone Indicators & Recent Activity -->
+        <div class="two-col-grid">
+          <article class="card">
+            <div class="card-header">
+              <h2>Session Milestones</h2>
+              <p>Tracks your walkthrough progress during this browser session.</p>
+            </div>
+            <ul class="milestone-list" id="milestoneList">
+              <li class="milestone-item" data-milestone="wallet">
+                <span class="milestone-check">1</span>
+                <div>
+                  <strong>Connect MetaMask Wallet</strong>
+                  <span>Read live CRS balance and contract metadata</span>
+                </div>
+              </li>
+              <li class="milestone-item" data-milestone="transfer">
+                <span class="milestone-check">2</span>
+                <div>
+                  <strong>Direct CRS Distribution</strong>
+                  <span>Send CRS tokens using standard ERC-20 transfer</span>
+                </div>
+              </li>
+              <li class="milestone-item" data-milestone="allowance">
+                <span class="milestone-check">3</span>
+                <div>
+                  <strong>Delegated Allowance Flow</strong>
+                  <span>Approve, spend via transferFrom, or revoke allowance</span>
+                </div>
+              </li>
+              <li class="milestone-item" data-milestone="award">
+                <span class="milestone-check">4</span>
+                <div>
+                  <strong>Achievement Reward Receipt</strong>
+                  <span>Preview and confirm a category-tagged student award</span>
+                </div>
+              </li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-header card-header-row">
+              <div>
+                <h2>Recent Activity</h2>
+                <p>Latest confirmed, pending, and cancelled session actions.</p>
+              </div>
+              <button type="button" class="text-link" data-jump="history">View all</button>
+            </div>
+            <div id="recentActivityList" class="activity-list">
+              <div class="empty-state">
+                <p>No session activity yet. Connect your wallet and perform a transfer or achievement award to see receipts here.</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: ISSUE REWARD (Group-Specific Feature) -->
+      <section id="tab-rewards" class="tab-panel" aria-labelledby="rewardsHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Group-Specific Feature</span>
+            <h1 id="rewardsHeading">Campus Achievement Rewards</h1>
+            <p>Choose an achievement, enter the student wallet and CRS amount, preview carefully, then confirm or cancel.</p>
+          </div>
+          <span class="subtle-badge">No tx sent on Cancel</span>
+        </div>
+
+        <div class="two-col-grid align-start">
+          <article class="card">
+            <div class="card-header">
+              <h2>1. Configure Award</h2>
+              <p>Reward coordinator signs a real ERC-20 transfer tagged with the selected category for this page only.</p>
+            </div>
+
+            <form id="rewardForm" novalidate>
+              <div class="field-group">
+                <span class="field-label">Achievement Category</span>
+                <div class="category-selector" role="radiogroup" aria-label="Achievement category">
+                  <label class="cat-option selected">
+                    <input type="radio" name="rewardCategory" value="Volunteering" data-default="10" checked />
+                    <span>Volunteering</span>
+                    <small>10 CRS</small>
+                  </label>
+                  <label class="cat-option">
+                    <input type="radio" name="rewardCategory" value="Academic Participation" data-default="20" />
+                    <span>Academic Participation</span>
+                    <small>20 CRS</small>
+                  </label>
+                  <label class="cat-option">
+                    <input type="radio" name="rewardCategory" value="Mentoring" data-default="15" />
+                    <span>Mentoring</span>
+                    <small>15 CRS</small>
+                  </label>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="rewardStudentAddress" class="field-label">Student Wallet Address</label>
+                <input id="rewardStudentAddress" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <span class="field-hint">Must be a valid Ethereum address (non-zero).</span>
+              </div>
+
+              <div class="field-group">
+                <label for="rewardAmount" class="field-label">Reward Amount (CRS)</label>
+                <input id="rewardAmount" type="text" inputmode="decimal" class="input" value="10" placeholder="e.g. 10" />
+                <span class="field-hint">Must be greater than 0 and within your connected wallet balance.</span>
+              </div>
+
+              <div class="field-group">
+                <label for="rewardNote" class="field-label">Optional Activity Note (Session-Only)</label>
+                <input id="rewardNote" type="text" class="input" maxlength="80" placeholder="e.g. TechFest Volunteering Drive (not stored on-chain)" />
+              </div>
+
+              <button id="previewRewardBtn" type="submit" class="btn btn-primary btn-full">Preview Award</button>
+            </form>
+          </article>
+
+          <div class="stack-gap">
+            <!-- Award Preview Box -->
+            <article class="card preview-card" id="rewardPreviewCard">
+              <div class="card-header">
+                <h2>2. Award Preview &amp; Confirmation</h2>
+                <p>Verify details before signing in MetaMask. Cancelling stops the flow with zero blockchain activity.</p>
+              </div>
+
+              <div id="rewardPreviewEmpty" class="empty-state">
+                <p>Fill out the form and click <strong>Preview Award</strong> to review the exact student address, category tag, and CRS amount.</p>
+              </div>
+
+              <div id="rewardPreviewBody" class="hidden">
+                <dl class="preview-details">
+                  <div><dt>Achievement Category</dt><dd><span id="prevCategory" class="tag-violet">—</span></dd></div>
+                  <div><dt>From (Coordinator)</dt><dd id="prevSender" class="mono-text">—</dd></div>
+                  <div><dt>To (Student Wallet)</dt><dd id="prevRecipient" class="mono-text">—</dd></div>
+                  <div><dt>Reward Amount</dt><dd><strong id="prevAmount">—</strong> CRS</dd></div>
+                  <div><dt>On-Chain Method</dt><dd><code>ERC20.transfer(to, amount)</code></dd></div>
+                  <div id="prevNoteRow" class="hidden"><dt>Session Note</dt><dd id="prevNote">—</dd></div>
+                </dl>
+
+                <div class="disclaimer-box">
+                  Achievement categories are interface-only labels saved in this browser session. Confirming will submit an ERC-20 token transfer only.
+                </div>
+
+                <div class="button-row">
+                  <button id="confirmRewardBtn" type="button" class="btn btn-primary">Confirm Reward</button>
+                  <button id="cancelRewardBtn" type="button" class="btn btn-secondary">Cancel</button>
+                </div>
+              </div>
+            </article>
+
+            <!-- Session Receipt Box -->
+            <article id="rewardReceiptCard" class="card receipt-card hidden">
+              <div class="receipt-head">
+                <span class="status-pill status-success">Confirmed Receipt</span>
+                <span id="receiptCategory" class="tag-violet">Volunteering</span>
+              </div>
+              <dl class="preview-details compact">
+                <div><dt>Student Recipient</dt><dd id="receiptRecipient" class="mono-text">—</dd></div>
+                <div><dt>Amount Credited</dt><dd><strong id="receiptAmount">—</strong> CRS</dd></div>
+                <div><dt>Transaction Hash</dt><dd id="receiptHash" class="mono-text wrap-anywhere">—</dd></div>
+                <div><dt>Block Number</dt><dd id="receiptBlock">—</dd></div>
+              </dl>
+              <a id="receiptExplorerLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm hidden">Verify on Etherscan &nearr;</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: WALLET & BALANCE -->
+      <section id="tab-wallet" class="tab-panel" aria-labelledby="walletHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Direct ERC-20 Operations</span>
+            <h1 id="walletHeading">Transfer CRS &amp; Balance Lookup</h1>
+            <p>Move CRS tokens directly between wallets or inspect the live balance of any public address.</p>
+          </div>
+        </div>
+
+        <div class="two-col-grid align-start">
+          <article class="card">
+            <div class="card-header">
+              <h2>Transfer CRS</h2>
+              <p>Executes <code>contract.transfer(receiver, amount)</code> from your connected wallet.</p>
+            </div>
+            <form id="transferForm" novalidate>
+              <div class="field-group">
+                <label for="transferTo" class="field-label">Receiver Wallet Address</label>
+                <input id="transferTo" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="transferAmount" class="field-label">Amount (CRS)</label>
+                <input id="transferAmount" type="text" inputmode="decimal" class="input" placeholder="e.g. 100" />
+                <span class="field-hint">Example demo step: Treasury sends 100 CRS to Account B.</span>
+              </div>
+              <button id="transferBtn" type="submit" class="btn btn-primary btn-full">Transfer CRS</button>
+            </form>
+            <div id="transferResult" class="inline-result hidden"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2>Check Wallet Balance</h2>
+              <p>Read-only call to <code>contract.balanceOf(walletAddress)</code>. No gas required.</p>
+            </div>
+            <form id="balanceForm" novalidate>
+              <div class="field-group">
+                <label for="lookupAddress" class="field-label">Wallet Address</label>
+                <input id="lookupAddress" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <button id="lookupBalanceBtn" type="submit" class="btn btn-secondary btn-full">Check Balance</button>
+            </form>
+            <div id="balanceLookupResult" class="result-panel hidden">
+              <span class="kpi-label">Live On-Chain Balance</span>
+              <div class="kpi-value-row">
+                <strong id="lookedUpBalance" class="kpi-figure">0</strong>
+                <span class="unit-tag">CRS</span>
+              </div>
+              <span id="lookedUpAddress" class="mono-text kpi-meta wrap-anywhere"></span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 4: MENTOR ALLOWANCE -->
+      <section id="tab-allowance" class="tab-panel" aria-labelledby="allowanceHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Delegated Spending Controls</span>
+            <h1 id="allowanceHeading">Mentor Allowance Management</h1>
+            <p>
+              Approve a mentor wallet to spend up to a fixed CRS limit on your behalf, execute delegated
+              transfers, verify remaining allowances, and revoke access back to zero at any time.
+            </p>
+          </div>
+        </div>
+
+        <div class="two-col-grid align-start">
+          <!-- Approve -->
+          <article class="card">
+            <div class="card-header">
+              <h2>1. Approve CRS</h2>
+              <p>Owner grants spending permission using <code>approve(spender, amount)</code>. Balances do not move yet.</p>
+            </div>
+            <form id="approveForm" novalidate>
+              <div class="field-group">
+                <label for="approveSpender" class="field-label">Spender (Mentor) Address</label>
+                <input id="approveSpender" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="approveAmount" class="field-label">Approval Limit (CRS)</label>
+                <input id="approveAmount" type="text" inputmode="decimal" class="input" placeholder="e.g. 50" />
+              </div>
+              <button id="approveBtn" type="submit" class="btn btn-primary btn-full">Approve Spender</button>
+            </form>
+            <div id="approveResult" class="inline-result hidden"></div>
+          </article>
+
+          <!-- Check Allowance -->
+          <article class="card">
+            <div class="card-header">
+              <h2>2. Check Allowance</h2>
+              <p>Read-only call to <code>allowance(owner, spender)</code> to inspect remaining spending permission.</p>
+            </div>
+            <form id="allowanceForm" novalidate>
+              <div class="field-group">
+                <label for="allowanceOwner" class="field-label">Owner (Treasury) Address</label>
+                <input id="allowanceOwner" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="allowanceSpender" class="field-label">Spender (Mentor) Address</label>
+                <input id="allowanceSpender" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <button id="checkAllowanceBtn" type="submit" class="btn btn-secondary btn-full">Check Allowance</button>
+            </form>
+            <div id="allowanceLookupResult" class="result-panel hidden">
+              <span class="kpi-label">Remaining Allowance</span>
+              <div class="kpi-value-row">
+                <strong id="lookedUpAllowance" class="kpi-figure">0</strong>
+                <span class="unit-tag">CRS</span>
+              </div>
+              <span id="allowanceMeta" class="kpi-meta wrap-anywhere"></span>
+            </div>
+          </article>
+
+          <!-- Delegated Transfer -->
+          <article class="card">
+            <div class="card-header">
+              <h2>3. Delegated Transfer (Transfer From)</h2>
+              <p>Connected spender signs <code>transferFrom(owner, recipient, amount)</code> within approved limit.</p>
+            </div>
+            <form id="transferFromForm" novalidate>
+              <div class="field-group">
+                <label for="tfOwner" class="field-label">Owner (Token Source) Address</label>
+                <input id="tfOwner" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="tfRecipient" class="field-label">Recipient (Student) Address</label>
+                <input id="tfRecipient" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field-group">
+                <label for="tfAmount" class="field-label">Transfer Amount (CRS)</label>
+                <input id="tfAmount" type="text" inputmode="decimal" class="input" placeholder="e.g. 30" />
+              </div>
+              <button id="transferFromBtn" type="submit" class="btn btn-primary btn-full">Execute Delegated Transfer</button>
+            </form>
+            <div id="transferFromResult" class="inline-result hidden"></div>
+          </article>
+
+          <!-- Revoke Allowance -->
+          <article class="card">
+            <div class="card-header">
+              <h2>4. Revoke Allowance</h2>
+              <p>Sets spender permission back to zero using <code>approve(spender, 0)</code>.</p>
+            </div>
+            <form id="revokeForm" novalidate>
+              <div class="field-group">
+                <label for="revokeSpender" class="field-label">Spender (Mentor) Address</label>
+                <input id="revokeSpender" type="text" class="input mono-text" placeholder="0x..." autocomplete="off" spellcheck="false" />
+                <span class="field-hint">Only the token owner's connected wallet can revoke its granted allowance.</span>
+              </div>
+              <button id="revokeBtn" type="submit" class="btn btn-danger btn-full">Revoke Allowance (Set to 0)</button>
+            </form>
+            <div id="revokeResult" class="inline-result hidden"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 5: TRANSACTION HISTORY -->
+      <section id="tab-history" class="tab-panel" aria-labelledby="historyHeading">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">Audit Trail (Current Session)</span>
+            <h1 id="historyHeading">Recent Transaction History</h1>
+            <p>Stored in browser <code>sessionStorage</code> for this session. Public Sepolia transactions link directly to Etherscan.</p>
+          </div>
+          <div class="button-row-tight">
+            <button id="syncEventsBtn" type="button" class="btn btn-secondary btn-sm">Sync On-Chain Events</button>
+            <button id="clearHistoryBtn" type="button" class="btn btn-ghost btn-sm">Clear Session History</button>
+          </div>
+        </div>
+
+        <article class="card table-card">
+          <div class="table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Type</th>
+                  <th>Category</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Amount</th>
+                  <th>Transaction Hash</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr>
+                  <td colspan="7" class="table-empty">No transactions recorded in this session yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong>Campus Reward System (CRS)</strong> — Educational ERC-20 Token Prototype
+          <p class="footer-sub">Bansal Institute of Science and Technology, Bhopal • Dept. of Computer Science &amp; Engineering</p>
+        </div>
+        <div class="footer-team">
+          Shoury Thakur (0112CS241184) • Vansh Vishway (0112CS241219) • Sourabh Rajak (0112CS241196) • Yash Ghosh (0112CS241229)
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
