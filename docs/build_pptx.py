@@ -568,32 +568,32 @@ def build():
                 fill_color=AMBER_BG, text_color=AMBER)
 
     # =========================================================================
-    # SLIDE 13 — SEPOLIA & VERCEL DEPLOYMENT
+    # SLIDE 13 — SEPOLIA & VERCEL DEPLOYMENT (LIVE!)
     # =========================================================================
     s = prs.slides.add_slide(blank)
-    add_chrome(s, "10 / Deployment", "Local Evidence & Sepolia / Vercel Readiness",
-               "Clean separation between private credentials (.env) and public hosting artifacts", 13)
+    add_chrome(s, "10 / Deployment", "Live Sepolia, GitHub & Vercel Deployment",
+               "Verified smart contract on Ethereum Sepolia (11155111) + publicly hosted static DApp", 13)
 
-    add_accent_card(s, Inches(0.65), Inches(1.85), Inches(5.85), Inches(3.75), "Local Hardhat (Verified)", [
-        ("Chain ID", "31337 (http://127.0.0.1:8545)"),
-        ("Contract Address", "0x5FbDB2315678afecb367f032d93F642f64180aa3"),
-        ("Deployment Block", "Block #1  •  973,217 gas"),
-        ("Deploy Fee", "0.00107776 ETH (@ 1.107 gwei)"),
-        ("Tx Hash", "0xc89236e9…aef1c643040c"),
-        ("Evidence File", "docs/LOCAL_EVIDENCE.md"),
+    add_accent_card(s, Inches(0.65), Inches(1.85), Inches(5.85), Inches(3.75), "Ethereum Sepolia (LIVE)", [
+        ("Chain ID", "11155111 (Public Testnet)"),
+        ("Contract", "0xbF9a143985900679CE66967F1649eBFC3650EA13"),
+        ("Deployer", "0x1BFDAf3c43c569A20862Fc08F67E20dfE05b2C06"),
+        ("Block Number", "#12437118  •  6,361,687 gas"),
+        ("Deploy Fee", "0.00636166 ETH (~1.0 gwei)"),
+        ("Deploy Tx", "0x0e354c3f…b99c6a4d"),
     ], accent=TEAL, fill=TEAL_BG)
 
-    add_accent_card(s, Inches(6.82), Inches(1.85), Inches(5.86), Inches(3.75), "Sepolia, GitHub & Vercel (Ready)", [
-        ("Hardhat Config", "Chain ID 11155111 reads SEPOLIA_RPC_URL & PRIVATE_KEY from .env"),
-        ("Deploy Command", "npx hardhat run scripts/deploy.js --network sepolia"),
-        ("Auto Config", "deploy.js updates frontend/contract-config.json safely"),
-        ("Explorer Links", "Auto-links sepolia.etherscan.io/tx/<hash>"),
-        ("Vercel Config", "vercel.json → build: npm run build, out: frontend/dist"),
-        ("Safe Repo", ".gitignore excludes .env, node_modules, artifacts, cache"),
+    add_accent_card(s, Inches(6.82), Inches(1.85), Inches(5.86), Inches(3.75), "Public Hosting & Source Code (LIVE)", [
+        ("Vercel URL", "campus-reward-system-blockchain.vercel.app"),
+        ("GitHub Repo", "shourry/Campus-Reward-System-Blockchain-"),
+        ("Local Evidence", "Hardhat 31337 • 0x5FbDB2…0aa3 (Block #1)"),
+        ("Explorer", "Auto-links sepolia.etherscan.io/tx/<hash>"),
+        ("Config", "frontend/contract-config.json (default 11155111)"),
+        ("Security", ".env ignored by Git — zero secrets exposed"),
     ], accent=VIOLET)
 
     add_callout(s, Inches(5.96),
-                "Security reminder: Never commit .env, private keys, or seed phrases to GitHub. Local Hardhat keys must never be used on public networks.")
+                "Verify live: https://sepolia.etherscan.io/address/0xbF9a143985900679CE66967F1649eBFC3650EA13  •  https://campus-reward-system-blockchain.vercel.app")
 
     # =========================================================================
     # SLIDE 14 — RESULTS & LIMITATIONS
@@ -626,10 +626,10 @@ def build():
     add_accent_card(s, Inches(0.65), Inches(1.85), Inches(5.85), Inches(3.65), "What We Delivered", [
         "Fixed-supply OpenZeppelin ERC-20 contract (1,000,000 CRS).",
         "13 / 13 passing automated Hardhat/Chai contract tests.",
-        "Verified local deployment with real hashes, gas & revert logs.",
-        "Bright, responsive academic dashboard with MetaMask + Ethers v6.",
-        "Complete Achievement Rewards flow (Volunteering / Academic / Mentoring).",
-        "Clean documentation: README.md, Project Report & 15-slide PPTX.",
+        "LIVE Sepolia contract (0xbF9a…EA13) + local Hardhat evidence.",
+        "Public Vercel site + clean GitHub repository (zero secrets).",
+        "Achievement Rewards flow (Volunteering / Academic / Mentoring).",
+        "Complete documentation: README, Report & 15-slide PPTX.",
     ], accent=TEAL, fill=TEAL_BG)
 
     add_accent_card(s, Inches(6.82), Inches(1.85), Inches(5.86), Inches(3.65), "Future Scope", [

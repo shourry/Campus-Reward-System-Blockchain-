@@ -208,7 +208,8 @@ npm run build
 - **Hardhat Localhost (`31337`):** Deployed and verified — see [docs/LOCAL_EVIDENCE.md](docs/LOCAL_EVIDENCE.md).
   - Contract Address: `0x5FbDB2315678afecb367f032d93F642f64180aa3`
   - Deployment Tx Hash: `0xc89236e959b39697bb05eb0489e9f0d84ed7b5997ad89ae67d83aef1c643040c`
-- **Public Vercel URL:** Ready to deploy from GitHub (`vercel.json` preconfigured).
+- **Public Vercel URL:** https://campus-reward-system-blockchain.vercel.app
+- **GitHub Repository:** https://github.com/shourry/Campus-Reward-System-Blockchain-
 
 ---
 

@@ -14,8 +14,10 @@
 - **Effective Gas Price:** `0.999995601 gwei`
 - **Actual Fee Paid:** `0.006361659014938887 ETH`
 
-## Etherscan Verification Links
+## Etherscan & Live Project Links
 
+- **Live Website (Vercel):** https://campus-reward-system-blockchain.vercel.app
+- **GitHub Repository:** https://github.com/shourry/Campus-Reward-System-Blockchain-
 - **Contract Page:** https://sepolia.etherscan.io/address/0xbF9a143985900679CE66967F1649eBFC3650EA13
 - **Deployment Transaction:** https://sepolia.etherscan.io/tx/0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d
 - **ERC-20 Token Transfers:** https://sepolia.etherscan.io/token/0xbF9a143985900679CE66967F1649eBFC3650EA13

@@ -255,8 +255,8 @@ The smart contract is **deployed live on Ethereum Sepolia Testnet (`11155111`)**
 - **Etherscan Contract Link:** https://sepolia.etherscan.io/address/0xbF9a143985900679CE66967F1649eBFC3650EA13
 - **Etherscan Deployment Tx:** https://sepolia.etherscan.io/tx/0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d
 - **ERC-20 Token Page:** https://sepolia.etherscan.io/token/0xbF9a143985900679CE66967F1649eBFC3650EA13
-- **GitHub Repository URL:** `_[Add after Step 2 push]_`
-- **Public Vercel URL:** `_[Add after Step 3 deploy]_`
+- **GitHub Repository URL:** https://github.com/shourry/Campus-Reward-System-Blockchain-
+- **Public Vercel URL:** https://campus-reward-system-blockchain.vercel.app
 
 Full Sepolia records are saved in `docs/SEPOLIA_EVIDENCE.md`.
 
