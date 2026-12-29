@@ -32,6 +32,8 @@ fig_arch = uri(FIGS / "architecture.png")
 fig_del = uri(FIGS / "delegation_lifecycle.png")
 fig_ach = uri(FIGS / "achievement_outcome.png")
 fig_gas = uri(FIGS / "gas_metrics.png")
+logo_bgi = uri(FIGS / "bgi_logo.png")
+logo_rgpv = uri(FIGS / "rgpv_logo.png")
 
 shot_dash = uri(SHOTS / "Screenshot 2026-12-29 202112.png")
 shot_tx = uri(SHOTS / "Direct transfer ( 100 CRS from A TO B ).png")
@@ -107,15 +109,37 @@ report_html = f"""<!DOCTYPE html>
     justify-content: space-between;
   }}
   .cover-top {{ text-align: center; }}
+  .cover-header-row {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 6px;
+  }}
+  .cover-logo {{
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    padding: 3px;
+    border: 1px solid #e3ddf4;
+  }}
+  .cover-header-text {{
+    flex: 1;
+    text-align: center;
+  }}
   .cover-inst {{
-    font-size: 13.5pt;
+    font-size: 12.2pt;
     font-weight: 800;
     color: #241357;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
+    line-height: 1.25;
   }}
   .cover-dept {{
-    font-size: 10pt;
+    font-size: 9.2pt;
     color: #5d5675;
     margin-top: 4px;
     font-weight: 600;
@@ -372,8 +396,14 @@ report_html = f"""<!DOCTYPE html>
 <section class="page">
   <div class="cover-wrap">
     <div class="cover-top">
-      <div class="cover-inst">Bansal Institute of Science and Technology, Bhopal</div>
-      <div class="cover-dept">Department of Computer Science &amp; Engineering &bull; 5th Semester &bull; Group 03</div>
+      <div class="cover-header-row">
+        <img src="{logo_bgi}" alt="BGI Bhopal Logo" class="cover-logo" />
+        <div class="cover-header-text">
+          <div class="cover-inst">Bansal Institute of Science and Technology, Bhopal</div>
+          <div class="cover-dept">Affiliated to RGPV, Bhopal &bull; Dept. of CSE<br/>5th Semester &bull; Group 03</div>
+        </div>
+        <img src="{logo_rgpv}" alt="RGPV Bhopal Logo" class="cover-logo" />
+      </div>
       <div class="cover-divider"></div>
       <span class="cover-tag">Major Project Final Report</span>
       <div class="cover-title">Campus Reward System (CRS)</div>
