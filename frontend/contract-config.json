@@ -3,7 +3,7 @@
   "tokenName": "Campus Reward System",
   "tokenSymbol": "CRS",
   "decimals": 18,
-  "defaultChainId": 31337,
+  "defaultChainId": 11155111,
   "networks": {
     "31337": {
       "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
@@ -18,6 +18,20 @@
       "actualFeeEth": "0.001077761794921875",
       "totalSupply": "1000000.0",
       "deployedAt": "2026-12-27T14:24:53.194Z"
+    },
+    "11155111": {
+      "address": "0xbF9a143985900679CE66967F1649eBFC3650EA13",
+      "chainId": 11155111,
+      "networkName": "Ethereum Sepolia",
+      "deployer": "0x1BFDAf3c43c569A20862Fc08F67E20dfE05b2C06",
+      "deploymentTxHash": "0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d",
+      "blockNumber": 12437118,
+      "estimatedGas": "6413344",
+      "gasUsed": "6361687",
+      "gasPriceGwei": "0.999995601",
+      "actualFeeEth": "0.006361659014938887",
+      "totalSupply": "1000000.0",
+      "deployedAt": "2026-12-29T14:25:50.515Z"
     }
   },
   "abi": [

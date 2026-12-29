@@ -247,16 +247,18 @@ Executed using `scripts/deploy.js` and `scripts/verify-local.js` against a live 
 
 ## 14. Sepolia Deployment & Etherscan Verification Status
 
-The project is fully configured for Ethereum Sepolia (`11155111`):
-- `hardhat.config.js` loads `SEPOLIA_RPC_URL` and `PRIVATE_KEY` safely from `.env`.
-- `scripts/deploy.js` automatically registers Chain ID `11155111` inside `frontend/contract-config.json` and updates `defaultChainId`.
-- `frontend/app.js` generates live `https://sepolia.etherscan.io/tx/<hash>` and `/address/<contract>` links automatically on Sepolia.
-- **Pending User Action (Security):** Team members add their dedicated test-wallet credentials into local `.env` (never committed) and run `npx hardhat run scripts/deploy.js --network sepolia`, then record:
-  - **Sepolia Contract Address:** `_[Pending Sepolia deploy]_`
-  - **Deployment Tx Hash:** `_[Pending Sepolia deploy]_`
-  - **Etherscan Link:** `https://sepolia.etherscan.io/address/<ADDRESS>`
-  - **GitHub Repository URL:** `https://github.com/<USERNAME>/Campus-Reward-System`
-  - **Public Vercel URL:** `https://<PROJECT>.vercel.app`
+The smart contract is **deployed live on Ethereum Sepolia Testnet (`11155111`)**:
+- **Contract Address:** `0xbF9a143985900679CE66967F1649eBFC3650EA13`
+- **Deployer Address:** `0x1BFDAf3c43c569A20862Fc08F67E20dfE05b2C06`
+- **Deployment Tx Hash:** `0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d`
+- **Block Number:** `12437118` | **Estimated Gas:** `6,413,344` | **Actual Gas Used:** `6,361,687` | **Fee:** `0.006361659014938887 ETH`
+- **Etherscan Contract Link:** https://sepolia.etherscan.io/address/0xbF9a143985900679CE66967F1649eBFC3650EA13
+- **Etherscan Deployment Tx:** https://sepolia.etherscan.io/tx/0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d
+- **ERC-20 Token Page:** https://sepolia.etherscan.io/token/0xbF9a143985900679CE66967F1649eBFC3650EA13
+- **GitHub Repository URL:** `_[Add after Step 2 push]_`
+- **Public Vercel URL:** `_[Add after Step 3 deploy]_`
+
+Full Sepolia records are saved in `docs/SEPOLIA_EVIDENCE.md`.
 
 ---
 

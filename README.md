@@ -199,10 +199,15 @@ npm run build
 6. Commit the updated **public** `frontend/contract-config.json` (never `.env`) and push to GitHub.
 
 ### Current Deployment Status
+- **Ethereum Sepolia (`11155111`):** **LIVE & DEPLOYED!** — see [docs/SEPOLIA_EVIDENCE.md](docs/SEPOLIA_EVIDENCE.md).
+  - Contract Address: `0xbF9a143985900679CE66967F1649eBFC3650EA13`
+  - Deployer Address: `0x1BFDAf3c43c569A20862Fc08F67E20dfE05b2C06`
+  - Deployment Tx Hash: `0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d` (Block `12437118`)
+  - Etherscan Contract: https://sepolia.etherscan.io/address/0xbF9a143985900679CE66967F1649eBFC3650EA13
+  - Etherscan Deploy Tx: https://sepolia.etherscan.io/tx/0x0e354c3f17a015c83d46f2c80d636fab91fb79ba89261f4164947017b99c6a4d
 - **Hardhat Localhost (`31337`):** Deployed and verified — see [docs/LOCAL_EVIDENCE.md](docs/LOCAL_EVIDENCE.md).
   - Contract Address: `0x5FbDB2315678afecb367f032d93F642f64180aa3`
   - Deployment Tx Hash: `0xc89236e959b39697bb05eb0489e9f0d84ed7b5997ad89ae67d83aef1c643040c`
-- **Ethereum Sepolia (`11155111`):** Ready to deploy once `.env` credentials are configured locally.
 - **Public Vercel URL:** Ready to deploy from GitHub (`vercel.json` preconfigured).
 
 ---
